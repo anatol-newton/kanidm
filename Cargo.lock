@@ -3541,6 +3541,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "kanidm-keycloak-sync"
+version = "1.8.0-dev"
+dependencies = [
+ "chrono",
+ "clap",
+ "cron",
+ "kanidm_client",
+ "kanidm_lib_file_permissions",
+ "kanidm_proto",
+ "kanidm_utils_users",
+ "serde",
+ "tokio",
+ "toml",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "kanidm-ldap-sync"
 version = "1.8.0-dev"
 dependencies = [
