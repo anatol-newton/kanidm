@@ -20,6 +20,7 @@ use kanidm_client::KanidmClientBuilder;
 use kanidm_lib_file_permissions::readonly as file_permissions_readonly;
 #[cfg(target_family = "unix")]
 use kanidm_utils_users::{get_current_gid, get_current_uid, get_effective_gid, get_effective_uid};
+use keycloak::{KeycloakAdmin, KeycloakAdminToken};
 use std::fs::metadata;
 use std::fs::File;
 use std::io::Read;
@@ -252,6 +253,60 @@ async fn run_sync(
     sync_config: &Config,
     opt: &Opt,
 ) -> Result<(), SyncError> {
+
+    // setup Kanidm client
+    let rsclient = match cb.build() {
+        Ok(rsc) => rsc,
+        Err(_e) => {
+            error!("Failed to build async client");
+            return Err(SyncError::ClientConfig);
+        }
+    };
+
+    rsclient.set_token(sync_config.sync_token.clone()).await;
+
+    // setup Keycloak connection
+    let client = reqwest::Client::new();
+    let admin_token = match KeycloakAdminToken::acquire(
+        &sync_config.keycloak_url.as_str(), 
+        &sync_config.keycloak_sync_user.clone(), 
+        &sync_config.keycloak_sync_password.clone(), &client
+    ).await {
+        Ok(token) => token,
+        Err(_e) => {
+            error!("Failed to get keycloak admin token");
+            return Err(SyncError::ClientConfig);
+        }
+    };
+
+    let admin = KeycloakAdmin::new(
+        &sync_config.keycloak_url.as_str(),
+        admin_token, 
+        client
+    );
+
+    // test Keycloak connection
+    // TODO: maybe there is something better than just polling for all realms
+    let _  = match admin.get(Some(true)).await {
+        Ok(res) => res,
+        Err(e) => {
+            error!(?e, "Failed to access Keycloak");
+            return Err(SyncError::ClientConfig);
+        }
+    };
+
+    // test Kanidm connection
+    let scim_sync_status = match rsclient.scim_v1_sync_status().await {
+        Ok(s) => s,
+        Err(e) => {
+            error!(?e, "Failed to access scim sync status");
+            return Err(SyncError::SyncStatus);
+        }
+    };
+
+    debug!(state=?scim_sync_status);
+
+    // TODO: remove
     Ok(())
 }
 

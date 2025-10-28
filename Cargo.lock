@@ -3551,11 +3551,14 @@ dependencies = [
  "kanidm_lib_file_permissions",
  "kanidm_proto",
  "kanidm_utils_users",
+ "keycloak",
+ "reqwest 0.12.23",
  "serde",
  "tokio",
  "toml",
  "tracing",
  "tracing-subscriber",
+ "url",
  "uuid",
 ]
 
@@ -3958,6 +3961,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b758ac9cc629a963ae38718148729d65d4e401f0e516862fa7820f6b76666aa0"
 dependencies = [
  "digest 0.11.0-rc.1",
+]
+
+[[package]]
+name = "keycloak"
+version = "26.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed451521a2e0523fb954fa585815bd9d131d6d51095d23eced49381816e40944"
+dependencies = [
+ "async-trait",
+ "percent-encoding",
+ "reqwest 0.12.23",
+ "serde",
+ "serde_json",
+ "serde_with",
 ]
 
 [[package]]
